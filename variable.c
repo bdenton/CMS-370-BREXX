@@ -856,11 +856,14 @@ RxSetSpecialVar(int rcsigl, long num) {
 Scope __CDECL
 RxScopeMalloc(void) {
     int i;
+    /* moved to context.h
     static Scope scope;
+    */
+    Context *context = (Context *) CMSGetPG();
 
-    scope = (Scope) MALLOC(VARTREES * sizeof(BinTree), "Scope");
-    for (i = 0; i < VARTREES; i++) BINTREEINIT(scope[i]);
-    return scope;
+    context->variable_scope = (Scope) MALLOC(VARTREES * sizeof(BinTree), "Scope");
+    for (i = 0; i < VARTREES; i++) BINTREEINIT(context->variable_scope[i]);
+    return context->variable_scope;
 } /* RxScopeMalloc */
 
 /* ---------------- RxScopeFree ----------------- */

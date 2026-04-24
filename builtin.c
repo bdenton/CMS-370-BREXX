@@ -774,8 +774,10 @@ R_min() {
 void __CDECL
 R_random() {
     long min, max;
+    /* move to context.h
     static long seed;
     static int sewed = 0;
+    */
     Context *context = (Context *) CMSGetPG();
 
     if (!IN_RANGE(0, ARGN, 3)) (context->lstring_Lerror)(ERR_INCORRECT_CALL, 0);
@@ -795,18 +797,18 @@ R_random() {
     if (min > max) (context->lstring_Lerror)(ERR_INCORRECT_CALL, 0);
 
     if (exist(3)) {
-        seed = Lrdint(ARG3);
-        if (seed < 0) (context->lstring_Lerror)(ERR_INCORRECT_CALL, 0);
-        srand((unsigned) seed);
-        sewed = 1;
-    } else if (sewed == 0) {
-        sewed = 1;
+        context->builtin_seed = Lrdint(ARG3);
+        if (context->builtin_seed < 0) (context->lstring_Lerror)(ERR_INCORRECT_CALL, 0);
+        srand((unsigned) context->builtin_seed);
+        context->builtin_sewed = 1;
+    } else if (context->builtin_sewed == 0) {
+        context->builtin_sewed = 1;
 #ifndef WCE
-        seed = (time((time_t *) 0) % (3600 * 24));
+        context->builtin_seed = (time((time_t *) 0) % (3600 * 24));
 #else
-        seed = GetTickCount();
+        context->builtin_seed = GetTickCount();
 #endif
-        srand((unsigned) seed);
+        srand((unsigned) context->builtin_seed);
     }
 
     Licpy(ARGR, (long) rand() % (max - min + 1) + min);

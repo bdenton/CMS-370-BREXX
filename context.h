@@ -112,6 +112,7 @@ struct Context {
    Lstr variable_int_varname; /* used for the old RxFindVar */
    BinTree variable_PoolTree; /* external pools tree  */
    Lstr variable_stemvaluenotfound; /* this is the value of a stem if */
+   Scope variable_scope;
 
    /* interpre.c */
    int interpre__trace;   /* if trace is enabled */
@@ -136,6 +137,7 @@ struct Context {
    char interpre_SignalCondition[9];
    char interpre_SignalDescription[64];
    char interpre_SignalLine[64];
+   int interpre_word_start, interpre_word_end;
 
    /* lstring.h */
    double lstring_lLastScannedNumber;
@@ -154,6 +156,14 @@ struct Context {
    BinTree *rexxfunc_ExtraFuncs;
 
    FILE* rawstdin;
+
+   /* builtin.c */
+   long builtin_seed;
+   int builtin_sewed;
+
+   /* dqueue.c */
+   void *dqueue_dat;
+
 };
 
 void InitContext();

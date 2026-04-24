@@ -20,6 +20,7 @@
 
 #include "bmem.h"
 #include "dqueue.h"
+#include "context.h"
 
 /* ------------- DQAdd2Head --------------- */
 void __CDECL
@@ -78,16 +79,19 @@ DQDel(DQueue *queue, DQueueElem *elem) {
 /* ---------------- DQPop ------------------ */
 void *
 DQPop(DQueue *queue) {
+    /* move to context.hg
     static void *dat;
+    */
+    Context *context = (Context *) CMSGetPG();
 
     if (!(queue->tail))
         return NULL;
 
-    dat = (queue->tail)->dat;
+    context->dqueue_dat = (queue->tail)->dat;
     (queue->tail)->dat = NULL;
 
     DQDel(queue, queue->tail);
-    return dat;
+    return context->dqueue_dat;
 } /* DQPop */
 
 /* --------------- DQFlush ----------------- */

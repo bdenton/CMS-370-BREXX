@@ -257,13 +257,17 @@ BinDel(BinTree *tree, PLstr name, void (__CDECL *BinFreeData)(void *)) {
 void __CDECL
 BinPrint(BinLeaf *leaf)
 {
+	BinPrint2(leaf, 0);
+}
+static void __CDECL
+BinPrint2(BinLeaf *leaf, int depth)
+{
  long i;
- static int depth = 0;
 
  if (!leaf) return;
  depth += 3;
 
- BinPrint(leaf->left);
+ BinPrint2(leaf->left, depth);
  for (i=0; i<depth-3; i++) PUTCHAR(' ');
  PUTCHAR('\"');
  Lprint(STDOUT,&(leaf->key));

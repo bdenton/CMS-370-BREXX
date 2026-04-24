@@ -105,7 +105,9 @@
 /*void ProcessInterrupt();*/
 
 /* ---------------- Local variables ------------------- */
+/* move to context.h
 static int word_start, word_end;
+*/
 
 #define STACKTOP (context->interpre_RxStck)[(context->interpre_RxStckTop)]
 #define STACKP(i) (context->interpre_RxStck)[(context->interpre_RxStckTop)-(i)]
@@ -188,27 +190,27 @@ static void
 I_trigger_space(void) {
     Context *context = (Context *) CMSGetPG();
     /* normalise to 0 .. len-1 */
-    word_start--;
+    context->interpre_word_start--;
 
     /* skip leading spaces */
-    LSKIPBLANKS(*(context->interpre_ToParse),word_start);
-    if (word_start >= (context->interpre_DataEnd))
-        word_start = (context->interpre_DataEnd) - 1;
+    LSKIPBLANKS(*(context->interpre_ToParse),context->interpre_word_start);
+    if (context->interpre_word_start >= (context->interpre_DataEnd))
+        context->interpre_word_start = (context->interpre_DataEnd) - 1;
 
     /* find end of word */
-    word_end = word_start;
+    context->interpre_word_end = context->interpre_word_start;
 
-    LSKIPWORD(*(context->interpre_ToParse),word_end);
-    if (word_end >= (context->interpre_DataEnd))
-        word_end = (context->interpre_DataEnd) - 1;
-    (context->interpre_DataStart) = word_end + 1; /* Point past this word for the next word */
+    LSKIPWORD(*(context->interpre_ToParse),context->interpre_word_end);
+    if (context->interpre_word_end >= (context->interpre_DataEnd))
+        context->interpre_word_end = (context->interpre_DataEnd) - 1;
+    (context->interpre_DataStart) = context->interpre_word_end + 1; /* Point past this word for the next word */
 
     /* skip trailing spaces */
 
     /* again in rexx strings 1..len */
     (context->interpre_DataStart)++;
-    word_start++;
-    word_end++;
+    context->interpre_word_start++;
+    context->interpre_word_end++;
 } /* I_trigger_space */
 
 /* ------------- I_trigger_litteral -------------- */
@@ -1940,7 +1942,7 @@ RxInterpret(void) {
                 /* Do not remove from stack */
                 (context->interpre_ToParse) = STACKTOP;
                 L2STR((context->interpre_ToParse));
-                word_start = (context->interpre_DataStart) = (context->interpre_BreakStart) =
+                context->interpre_word_start = (context->interpre_DataStart) = (context->interpre_BreakStart) =
                 (context->interpre_BreakEnd) = 1;
                 (context->interpre_SourceEnd) =
                         LLEN(*(context->interpre_ToParse)) + 1;
@@ -1951,12 +1953,12 @@ RxInterpret(void) {
             case OP_PVAR:
                 DEBUGDISPLAY0("PVAR");
 
-                if (word_end>word_start)
+                if (context->interpre_word_end>context->interpre_word_start)
                     _Lsubstr(
                             (context->interpre_RxStck)[(context
                                     ->interpre_RxStckTop)--],
                             (context->interpre_ToParse),
-                            word_start, word_end - word_start);
+                            context->interpre_word_start, context->interpre_word_end - context->interpre_word_start);
                 else {
                     LZEROSTR(*(STACKTOP));
                     (context->interpre_RxStckTop)--;
@@ -1965,8 +1967,8 @@ RxInterpret(void) {
                  * invocation, set the word pointers up to consume all the remaining data.
                  * If there's a TR_SPACE before the next one, it will reset them.
                  */
-                word_start = (context->interpre_DataStart);
-                word_end = (context->interpre_DataEnd);
+                context->interpre_word_start = (context->interpre_DataStart);
+                context->interpre_word_end = (context->interpre_DataEnd);
                 if ((context->interpre__trace)) {
                     (context->interpre_RxStckTop)++;
                     TraceInstruction(*(context->interpreRxcip));
@@ -1986,9 +1988,9 @@ RxInterpret(void) {
                     (context->interpre_RxStckTop)++;
                     STACKTOP = &((context->interpre__tmpstr)[(context
                             ->interpre_RxStckTop)]);
-                    if (word_end>word_start)
+                    if (context->interpre_word_end>context->interpre_word_start)
                         _Lsubstr(STACKTOP, (context->interpre_ToParse),
-                                 word_start,word_end-word_start);
+                                 context->interpre_word_start,context->interpre_word_end-context->interpre_word_start);
                     else LZEROSTR(*(STACKTOP));
                     TraceInstruction(*(context->interpreRxcip));
                     (context->interpre_RxStckTop)--; /* free space */
@@ -1997,8 +1999,8 @@ RxInterpret(void) {
                  * invocation, set the word pointers up to consume all the remaining data.
                  * If there's a TR_SPACE before the next one, it will reset them.
                  */
-                word_start = (context->interpre_DataStart);
-                word_end = (context->interpre_DataEnd);
+                context->interpre_word_start = (context->interpre_DataStart);
+                context->interpre_word_end = (context->interpre_DataEnd);
                 (context->interpreRxcip)++;
                 goto main_loop;
 
@@ -2013,14 +2015,14 @@ RxInterpret(void) {
                 /* trigger a literal from stck */
             case OP_TR_LIT:
                 DEBUGDISPLAY("TR_LIT");
-                word_start = (context->interpre_DataStart) = (context->interpre_BreakEnd);
+                context->interpre_word_start = (context->interpre_DataStart) = (context->interpre_BreakEnd);
                 I_trigger_litteral(
                         (context->interpre_RxStck)[(context
                                 ->interpre_RxStckTop)--]);
                 if ((context->interpre_BreakEnd)<=(context->interpre_DataStart))
-                    word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
                 else
-                    word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
                 goto main_loop;
 
                 /* TR_ABS   */
@@ -2030,7 +2032,7 @@ RxInterpret(void) {
 /**
 //   L2INT(**A);
 **/
-                word_start = (context->interpre_DataStart) = (context->interpre_BreakEnd);
+                context->interpre_word_start = (context->interpre_DataStart) = (context->interpre_BreakEnd);
                 (context->interpre_BreakStart) = (size_t) LINT(
                         *((context->interpre_RxStck)[(context
                                 ->interpre_RxStckTop)--]));
@@ -2042,9 +2044,9 @@ RxInterpret(void) {
                                                        (context->interpre_SourceEnd));
                 (context->interpre_BreakEnd) = (context->interpre_BreakStart);
                 if ((context->interpre_BreakEnd)<=(context->interpre_DataStart))
-                    word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
                 else
-                    word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
                 goto main_loop;
 
                 /* TR_REL   */
@@ -2056,7 +2058,7 @@ RxInterpret(void) {
 /**
 //   L2INT(**A);
 **/
-                word_start = (context->interpre_DataStart) = (context->interpre_BreakStart);
+                context->interpre_word_start = (context->interpre_DataStart) = (context->interpre_BreakStart);
                 (context->interpre_BreakStart) = (context->interpre_DataStart) +
                                                  (size_t) LINT(
                                                          *((context
@@ -2069,28 +2071,28 @@ RxInterpret(void) {
                                                        (context->interpre_SourceEnd));
                 (context->interpre_BreakEnd) = (context->interpre_BreakStart);
                 if ((context->interpre_BreakEnd)<=(context->interpre_DataStart))
-                    word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
                 else
-                    word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
                 goto main_loop;
 
                 /* TR_END   */
                 /* trigger to END of data */
             case OP_TR_END:
                 DEBUGDISPLAY0("TR_END");
-                word_start = (context->interpre_DataStart) = (context->interpre_BreakEnd);
+                context->interpre_word_start = (context->interpre_DataStart) = (context->interpre_BreakEnd);
                 (context->interpre_BreakStart) = (context->interpre_SourceEnd);
                 (context->interpre_BreakEnd) = (context->interpre_SourceEnd);
                 if ((context->interpre_BreakEnd)<=(context->interpre_DataStart))
-                    word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_SourceEnd);
                 else
-                    word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
+                    context->interpre_word_end = (context->interpre_DataEnd) = (context->interpre_BreakStart);
                 /* In case the next PVAR or PDOT is the last one in a WORDPARSE(data)
                  * invocation, set the word pointers up to consume all the remaining data.
                  * If there's a TR_SPACE before the next one, it will reset them.
                  */
-                word_start = (context->interpre_DataStart);
-                word_end = (context->interpre_DataEnd);
+                context->interpre_word_start = (context->interpre_DataStart);
+                context->interpre_word_end = (context->interpre_DataEnd);
                 goto main_loop;
 
                 /* RX_QUEUE   */

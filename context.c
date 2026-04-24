@@ -40,6 +40,9 @@ void InitContext() {
     context->interpre_SignalLine[0] = '\0';
 
     context->rawstdin = fopen("CONSOLE", "rb");
+
+    /* builtin.c */
+    context->sewed = 0;
 }
 
 #undef __CONTEXT_C__
